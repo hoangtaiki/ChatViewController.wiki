@@ -46,7 +46,7 @@ func tranformUI(_ isOutgoingMessage: Bool) {
 }
 ```
 
-`MessageCell` is abstract class. With `RoundedView` is designed as `Container View`. It holds each UI we want to display. With `ChatTextMessage` we add `messageLabel` into it, with `ChatImageMessage` we add `attachImageView` to show image. And to show right direction for incoming and outgoing message you just have to override `tranformUI` function.
+`MessageCell` is abstract class. With `RoundedView` is designed as `Container View`. It holds each UI we want to display. With `MessageTextCell` we add `messageLabel` into it, with `MessageImageCell` we add `attachImageView` to show image. And to show right direction for incoming and outgoing message you just have to override `tranformUI` function.
 
 ### How to draw bubble behind message
 We use UIBezierPath to draw Rectangle with corner. Then mask `RoundedView` by a `CAShapeLayer`
@@ -71,8 +71,33 @@ fileprivate func roundViewWithStyle( _ style: RoundedViewType) {
 }
 ```
 
-## 2. ChatTextMessage
+## 2. MessageTextCell
+To display text message we added an UILabel `messageLabel` inside `RoundedView`
+
+As you see: We only add `leadingAnchor`, `topAnchor` and `bottomAnchor` for `OuterStackView`. So that to limit width of content. Here is width of `messageLabel` you have to set `widthAnchor for messageLabel`
+
+You can set widthAnchor constant by specific value or depend on screen size width.
 
 
-## 3. ChatImageMessage
+## 3. MessageImageCell
+To display Image message we added an UIImageView `attachImageView` inside `RoundedView`. We want to display the image with the aspect ratio that corresponds to the actual size of the image. So that we calculate image size we want to display then set `widthAnchor` and `heightAnchor` for `attachImageView`.
+
+```Swift
+func updateImage(width: CGFloat, height: CGFloat) {
+    var imageResizeHeight: CGFloat
+    var imageResizeWidth = CGFloat(Int(UIScreen.main.bounds.size.width * 0.6))
+    let imageRatio = height / width
+
+    if width > height {
+        imageResizeHeight = CGFloat(Int(imageResizeWidth * imageRatio))
+    } else {
+        imageResizeHeight = imageResizeWidth
+        imageResizeWidth = CGFloat(Int(imageResizeWidth / imageRatio))
+    }
+
+    widthAnchorImageView.constant = imageResizeWidth
+    heightAnchorImageView.constant = imageResizeHeight
+}
+```
+
 
