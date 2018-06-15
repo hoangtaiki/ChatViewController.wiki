@@ -83,9 +83,18 @@ You can set widthAnchor constant by specific value or depend on screen size widt
 To display Image message we added an UIImageView `attachImageView` inside `RoundedView`. We want to display the image with the aspect ratio that corresponds to the actual size of the image. So that we calculate image size we want to display then set `widthAnchor` and `heightAnchor` for `attachImageView`.
 
 ```Swift
-func updateImage(width: CGFloat, height: CGFloat) {
+/// Display the image with the aspect ratio that corresponds to the actual size of the image.
+fileprivate func updateImage(width: CGFloat, height: CGFloat) {
+    let proportionalSize: (width: CGFloat, height: CGFloat) = calculateProportionalSize(width: width, height: height)
+
+    widthAnchorImageView.constant = proportionalSize.width
+    heightAnchorImageView.constant = proportionalSize.height
+}
+
+/// Calculate proportional size with same aspect ratio
+fileprivate func calculateProportionalSize(width: CGFloat, height: CGFloat) -> (CGFloat, CGFloat) {
     var imageResizeHeight: CGFloat
-    var imageResizeWidth = CGFloat(Int(UIScreen.main.bounds.size.width * 0.6))
+    var imageResizeWidth = maxContentWidth
     let imageRatio = height / width
 
     if width > height {
@@ -95,8 +104,7 @@ func updateImage(width: CGFloat, height: CGFloat) {
         imageResizeWidth = CGFloat(Int(imageResizeWidth / imageRatio))
     }
 
-    widthAnchorImageView.constant = imageResizeWidth
-    heightAnchorImageView.constant = imageResizeHeight
+    return (imageResizeWidth, imageResizeHeight)
 }
 ```
 
